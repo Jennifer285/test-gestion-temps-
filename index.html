@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto-diagnostic : Ma gestion du temps</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 25px;
+            border-left: 5px solid #667eea;
+            margin: 30px;
+            border-radius: 10px;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .scale {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        .scale-item {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .scale-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .questions {
+            padding: 30px;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .question:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .question-text {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+            line-height: 1.6;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .option {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .option input[type="radio"] {
+            display: none;
+        }
+
+        .option label {
+            display: block;
+            padding: 12px 8px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .option label:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .button-container {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .results {
+            display: none;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .score-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .interpretation {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .interpretation h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .interpretation p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            height: 5px;
+            background: #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .options {
+                flex-direction: column;
+            }
+
+            .option {
+                min-width: 100%;
+            }
+
+            .scale {
+                flex-direction: column;
+            }
+
+            .scale-item {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="icon">🕒</div>
+            <h1>Auto-diagnostic : Ma gestion du temps</h1>
+        </div>
+
+        <div class="instructions">
+            <h3>Consigne</h3>
+            <p>Pour chaque affirmation, cochez la case correspondant à votre degré d'accord.</p>
+        </div>
+
+        <div class="questions" id="questionsContainer"></div>
+
+        <div class="button-container">
+            <button class="btn" id="calculateBtn" onclick="calculateScore()">Calculer mon score</button>
+        </div>
+
+        <div class="results" id="results">
+            <h2>Vos résultats</h2>
+            <div class="score-display" id="scoreDisplay"></div>
+            <div class="interpretation" id="interpretation"></div>
+            <button class="btn reset-btn" onclick="resetTest()">Recommencer le test</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            "J'arrive à l'heure à mes rendez-vous et à mes réunions.",
+            "Je fais tout ce que je peux pour aller au bout de ma « to-do list ».",
+            "Si des collègues me dérangent (par exemple s'ils parlent fort), je suis capable de prendre les mesures nécessaires pour ne pas nuire à mon travail (fermer la porte, leur demander de baisser le ton, etc.).",
+            "Si une personne m'appelle au moment où je fais quelque chose d'important, je n'ai aucun problème à lui demander de me rappeler plus tard.",
+            "Lorsque cela est possible, j'organise mon temps de manière à réaliser ce qui me demande le plus de concentration aux moments de la journée où j'ai le plus d'énergie.",
+            "Je suis capable d'exprimer aux autres que je n'ai pas le temps d'accéder à leurs demandes.",
+            "J'ai l'habitude de combiner les tâches qui se ressemblent pour les réaliser plus facilement et plus rapidement (par exemple : retourner les appels, répondre aux mails).",
+            "Je réussis habituellement à terminer ce que j'ai à faire avant que les échéances n'arrivent.",
+            "Quand je suis débordé(e), je fais ce que je peux pour déléguer ce qui est possible à d'autres.",
+            "Quand je sens que je suis exténué(e), je suis capable de prendre une pause pour me recentrer.",
+            "Lorsque j'ai des temps morts (en attente au téléphone ou dans les transports, par exemple), j'utilise ces occasions pour prendre de l'avance dans ce que j'ai à faire.",
+            "Je n'accepte pas plus de travail ou de responsabilités que je ne suis capable d'en prendre (je connais mes limites et je sais les exprimer).",
+            "Je reste centré(e) sur ce que je fais et je ne saute pas d'une tâche à l'autre.",
+            "Je suis capable de faire quelque chose jusqu'au bout même si c'est ennuyeux.",
+            "Mon environnement est propice à l'efficacité (organisation de mon bureau, tranquillité, etc.).",
+            "J'utilise une ou plusieurs méthodes (logiciel ou papier) pour garder une trace de ce que j'ai à faire (listes, par exemple).",
+            "Je fais savoir aux autres lorsque je suis très occupé(e) pour ne pas être dérangé(e).",
+            "Je suis capable de me donner moi-même des échéanciers par rapport à ce que je fais.",
+            "Je range mes dossiers et ce dont j'ai besoin pour mon travail (crayons, agenda, etc.) toujours au même endroit pour les retrouver facilement.",
+            "J'établis des priorités lorsque j'ai beaucoup de travail.",
+            "J'évalue facilement le temps dont j'ai besoin pour terminer différentes tâches.",
+            "Pour éviter de voir \"la montagne\" et me décourager, je morcelle ce que j'ai à faire en étapes et en actions plus petites.",
+            "Je suis ouvert(e) à changer mes manières de travailler si je crois qu'une nouvelle méthode est plus efficace.",
+            "J'ai constamment en tête la liste de tout ce que j'ai à faire dans la journée et j'ai une vue d'ensemble des projets que j'ai à réaliser.",
+            "Je n'attends jamais la dernière minute pour faire quelque chose."
+        ];
+
+        function generateQuestions() {
+            const container = document.getElementById('questionsContainer');
+            questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <div class="question-text">
+                        <span class="question-number">${index + 1}.</span>
+                        ${question}
+                    </div>
+                    <div class="options">
+                        ${[
+                            {value: 1, label: 'Vrai'},
+                            {value: 2, label: 'Généralement vrai'},
+                            {value: 3, label: 'Neutre'},
+                            {value: 4, label: 'Généralement faux'},
+                            {value: 5, label: 'Faux'}
+                        ].map(option => `
+                            <div class="option">
+                                <input type="radio" id="q${index}_${option.value}" name="question${index}" value="${option.value}" onchange="updateProgress()">
+                                <label for="q${index}_${option.value}">${option.label}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function updateProgress() {
+            const total = questions.length;
+            const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+            const progress = (answered / total) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function calculateScore() {
+            let score = 0;
+            let allAnswered = true;
+
+            for (let i = 0; i < questions.length; i++) {
+                const selected = document.querySelector(`input[name="question${i}"]:checked`);
+                if (!selected) {
+                    allAnswered = false;
+                    alert(`Veuillez répondre à la question ${i + 1}`);
+                    return;
+                }
+                score += parseInt(selected.value);
+            }
+
+            if (allAnswered) {
+                displayResults(score);
+            }
+        }
+
+        function displayResults(score) {
+            document.getElementById('scoreDisplay').textContent = score;
+            
+            let interpretation = '';
+            let color = '';
+            
+            if (score <= 25) {
+                color = '#28a745';
+                interpretation = `
+                    <h3>Excellent ! 🌟</h3>
+                    <p>Vous disposez déjà d'habitudes et d'aptitudes solides pour bien gérer votre temps dans différentes situations. Continuez sur cette lancée et restez attentif aux nouvelles techniques qui pourraient encore améliorer votre efficacité.</p>
+                `;
+            } else if (score <= 75) {
+                color = '#ffc107';
+                interpretation = `
+                    <h3>Bien ! 👍</h3>
+                    <p>Vous gérez globalement bien votre temps, mais certaines habitudes peuvent être optimisées. Identifiez les questions où vous avez répondu 4 ou 5 et concentrez-vous sur l'amélioration de ces aspects spécifiques.</p>
+                `;
+            } else {
+                color = '#dc3545';
+                interpretation = `
+                    <h3>À améliorer 💪</h3>
+                    <p>Votre niveau de productivité peut être amélioré : identifiez vos principales sources de perte de temps et vos leviers d'organisation. Commencez par vous concentrer sur quelques habitudes clés et progressez étape par étape.</p>
+                `;
+            }
+
+            document.getElementById('scoreDisplay').style.color = color;
+            document.getElementById('interpretation').innerHTML = interpretation;
+            document.getElementById('interpretation').style.borderLeftColor = color;
+            
+            document.querySelector('.questions').style.display = 'none';
+            document.querySelector('.button-container').style.display = 'none';
+            document.getElementById('results').classList.add('show');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetTest() {
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.checked = false;
+            });
+            
+            document.querySelector('.questions').style.display = 'block';
+            document.querySelector('.button-container').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('progressFill').style.width = '0%';
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        generateQuestions();
+    </script>
+</body>
+</html>
